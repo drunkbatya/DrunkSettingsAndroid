@@ -1,4 +1,4 @@
-package com.drunkbatya.drunksettings.xposed
+package com.drunkbatya.drunksettings.xposed.features
 
 import android.content.Context
 import android.hardware.camera2.CameraCharacteristics
@@ -7,21 +7,9 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
 import android.view.KeyEvent
+import com.drunkbatya.drunksettings.xposed.ModuleLog
 
-/**
- * Turns a long-press of the power button, while the screen is off, into a flashlight toggle without
- * waking the screen.
- *
- * PhoneWindowManager wakes the display and runs its power-key gestures inside
- * interceptKeyBeforeQueueing, so the only way to hold the screen off is to swallow the DOWN event
- * before that runs. Because a DOWN cannot be un-swallowed, a release before the long-press threshold
- * is replayed as a normal wake. While enabled, this overrides all screen-off power-key gestures
- * (double-press camera, power menu); the short press still wakes the device.
- */
-class PowerButtonFlashlight(
-    private val log: (String) -> Unit,
-    private val logVerbose: (String) -> Unit,
-) {
+class PowerButtonFlashlight(private val log: ModuleLog) {
     private val handlerThread = HandlerThread("DrunkSettings.PowerFlashlight").apply { start() }
     private val handler = Handler(handlerThread.looper)
     private val lock = Any()
@@ -53,6 +41,17 @@ class PowerButtonFlashlight(
         }
     }
 
+    fun release() {
+        synchronized(lock) {
+            cancelPending()
+            tracking = false
+        }
+        if (torchCameraId != null) {
+            runCatching { cameraManager?.unregisterTorchCallback(torchCallback) }
+        }
+        handlerThread.quitSafely()
+    }
+
     private fun onDown(event: KeyEvent): Int? {
         if (event.repeatCount > 0) {
             return synchronized(lock) { if (tracking) CONSUME else null }
@@ -65,7 +64,7 @@ class PowerButtonFlashlight(
             longPressRunnable = runnable
             handler.postDelayed(runnable, LONG_PRESS_MS)
         }
-        logVerbose("power down swallowed (screen off), waiting for long press")
+        log.verbose("power down swallowed (screen off), waiting for long press")
         return CONSUME
     }
 
@@ -91,10 +90,10 @@ class PowerButtonFlashlight(
             consumed = false
         }
         if (wasConsumed) {
-            logVerbose("power released after torch toggle, screen stays off")
+            log.verbose("power released after torch toggle, screen stays off")
             return CONSUME
         }
-        logVerbose("power short press, waking screen")
+        log.verbose("power short press, waking screen")
         wakeUp(powerManager, event.eventTime)
         return CONSUME
     }
@@ -111,9 +110,9 @@ class PowerButtonFlashlight(
         try {
             manager.setTorchMode(id, target)
             torchEnabled = target
-            log("power long press, torch toggled to $target")
+            log.info("power long press, torch toggled to $target")
         } catch (e: Throwable) {
-            log("setTorchMode failed for $id: ${e.message}")
+            log.info("setTorchMode failed: camera=$id: ${e.message}")
         }
     }
 
@@ -126,13 +125,13 @@ class PowerButtonFlashlight(
         cameraManager = manager
         torchCameraId = findTorchCamera(manager)
         if (torchCameraId == null) {
-            log("no camera with a flash unit found")
+            log.info("no camera with a flash unit")
             return
         }
         try {
             manager.registerTorchCallback(torchCallback, handler)
         } catch (e: Throwable) {
-            log("registerTorchCallback failed: ${e.message}")
+            log.info("registerTorchCallback failed: ${e.message}")
         }
     }
 
@@ -140,7 +139,7 @@ class PowerButtonFlashlight(
         val ids = try {
             manager.cameraIdList
         } catch (e: Throwable) {
-            log("cameraIdList failed: ${e.message}")
+            log.info("cameraIdList failed: ${e.message}")
             return null
         }
         var fallback: String? = null
@@ -193,7 +192,7 @@ class PowerButtonFlashlight(
             val method = PowerManager::class.java.getMethod("wakeUp", Long::class.javaPrimitiveType)
             method.invoke(powerManager, eventTime)
         } catch (e: Throwable) {
-            log("wakeUp failed: ${e.message}")
+            log.info("wakeUp failed: ${e.message}")
         }
     }
 

@@ -26,7 +26,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          submodules: recursive
           fetch-depth: 0
 
       - name: Set up JDK 21
@@ -40,18 +39,13 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "build-tools;36.1.0"
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
 
       - name: Resolve version
         id: version
         run: |
           raw="${{ github.event.release.tag_name || github.event.inputs.version }}"
           echo "name=${raw#v}" >> "$GITHUB_OUTPUT"
-
-      - name: Publish libxposed to mavenLocal
-        run: |
-          (cd lib/libxposed/api && ./gradlew --no-daemon publishToMavenLocal)
-          (cd lib/libxposed/service && ./gradlew --no-daemon publishToMavenLocal)
 
       - name: Decode signing keystore
         if: env.KEYSTORE_BASE64 != ''

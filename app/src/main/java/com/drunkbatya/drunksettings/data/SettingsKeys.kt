@@ -17,10 +17,12 @@ object SettingsKeys {
     const val APP_MIN_SOUND_PREFIX = "min_notification_sound_timeout_"
     const val NOTIF_DETECT_APP_PREFIX = "notif_detect_mode_"
     const val SCREENSHOT_BLOCK_APP_PREFIX = "screenshot_block_"
+    const val FORCE_STOP_APP_PREFIX = "force_stop_on_leave_app_"
 
     const val DEFAULT_MIN_SOUND = 0
 
     fun appMinSoundKey(packageName: String) = "$APP_MIN_SOUND_PREFIX$packageName"
     fun notifDetectAppKey(packageName: String) = "$NOTIF_DETECT_APP_PREFIX$packageName"
     fun screenshotBlockAppKey(packageName: String) = "$SCREENSHOT_BLOCK_APP_PREFIX$packageName"
+    fun forceStopAppKey(packageName: String) = "$FORCE_STOP_APP_PREFIX$packageName"
 }

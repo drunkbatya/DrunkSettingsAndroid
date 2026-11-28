@@ -13,6 +13,7 @@ This app **allows you** to:
 - Disable headphones signal pin
 - Disable notification status detection in apps
 - Togle torch on power button long-press
+- Force-stop chosen apps as soon as you leave them (home, recents, switching to another app)
 
 ## Usage
 ### Requirements
@@ -27,11 +28,6 @@ This app **allows you** to:
 ### Compile
 Requires JDK 21 and the Android SDK
 ```bash
-git submodule update --init --recursive
-
-(cd lib/libxposed/api && ./gradlew publishToMavenLocal)
-(cd lib/libxposed/service && ./gradlew publishToMavenLocal)
-
 ./gradlew :app:assembleRelease -PappVersionName=1.2.3 -PappVersionCode=42
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```

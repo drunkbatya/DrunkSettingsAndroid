@@ -12,6 +12,7 @@ import com.drunkbatya.drunksettings.ui.screens.DebugAppScreen
 import com.drunkbatya.drunksettings.ui.screens.DebugNotificationsScreen
 import com.drunkbatya.drunksettings.ui.screens.DebugScreen
 import com.drunkbatya.drunksettings.ui.screens.DebugSystemFlagsScreen
+import com.drunkbatya.drunksettings.ui.screens.ForceStopScreen
 import com.drunkbatya.drunksettings.ui.screens.GeneralScreen
 import com.drunkbatya.drunksettings.ui.screens.LockscreenScreen
 import com.drunkbatya.drunksettings.ui.screens.MainScreen
@@ -37,6 +38,7 @@ fun SettingsApp() {
             onOpenNotifications = { backStack.add(Screen.Notifications) },
             onOpenPrivacy = { backStack.add(Screen.Privacy) },
             onOpenLockscreen = { backStack.add(Screen.Lockscreen) },
+            onOpenForceStop = { backStack.add(Screen.ForceStop) },
             onOpenDebug = { backStack.add(Screen.Debug) },
             onOpenAbout = { backStack.add(Screen.About) }
         )
@@ -59,6 +61,9 @@ fun SettingsApp() {
             onBack = { onBack.value.invoke() }
         )
         Screen.Lockscreen -> LockscreenScreen(
+            onBack = { onBack.value.invoke() }
+        )
+        Screen.ForceStop -> ForceStopScreen(
             onBack = { onBack.value.invoke() }
         )
         Screen.AppNotifications -> AppNotificationsScreen(
@@ -101,6 +106,7 @@ sealed interface Screen {
     data object General : Screen
     data object Privacy : Screen
     data object Lockscreen : Screen
+    data object ForceStop : Screen
     data object AppNotifications : Screen
     data class AppDetail(val packageName: String, val label: String) : Screen
 }

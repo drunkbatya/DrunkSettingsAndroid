@@ -7,16 +7,19 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.runtime.Composable
 import com.drunkbatya.drunksettings.ui.components.SettingsIcon
 import com.drunkbatya.drunksettings.ui.components.SettingsListItem
 import com.drunkbatya.drunksettings.ui.components.SettingsScaffold
+import com.drunkbatya.drunksettings.ui.model.FORCE_STOP_TITLE
 
 @Composable
 fun MainScreen(
     onOpenNotifications: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenLockscreen: () -> Unit,
+    onOpenForceStop: () -> Unit,
     onOpenDebug: () -> Unit,
     onOpenAbout: () -> Unit
 ) {
@@ -59,6 +62,19 @@ fun MainScreen(
                         )
                     },
                     onClick = onOpenLockscreen
+                )
+            }
+            item {
+                SettingsListItem(
+                    title = FORCE_STOP_TITLE,
+                    summary = "Force-stop chosen apps when you leave them",
+                    leadingContent = {
+                        SettingsIcon(
+                            icon = Icons.Rounded.StopCircle,
+                            contentDescription = null
+                        )
+                    },
+                    onClick = onOpenForceStop
                 )
             }
             item {

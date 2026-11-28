@@ -1,7 +1,6 @@
 package com.drunkbatya.drunksettings.data
 
 import android.util.Log
-import com.drunkbatya.drunksettings.ui.model.NotifDetectMode
 import io.github.libxposed.service.XposedService
 import org.json.JSONArray
 import org.json.JSONObject
@@ -55,7 +54,6 @@ class SettingsStore(private val service: XposedService) {
         prefs.edit(commit = true) { remove(SettingsKeys.appMinSoundKey(packageName)) }
     }
 
-    // --- Wired headset button ---
 
     fun getSwallowHeadsetButton(): Boolean {
         return prefs.getBoolean(SettingsKeys.SWALLOW_HEADSET_BUTTON, false)
@@ -65,7 +63,6 @@ class SettingsStore(private val service: XposedService) {
         prefs.edit(commit = true) { putBoolean(SettingsKeys.SWALLOW_HEADSET_BUTTON, enabled) }
     }
 
-    // --- Notification-status visibility ---
 
     fun getGeneralNotifDetectMode(): NotifDetectMode {
         return NotifDetectMode.fromStorage(prefs.getString(SettingsKeys.NOTIF_DETECT_MODE, null))
@@ -75,7 +72,6 @@ class SettingsStore(private val service: XposedService) {
         prefs.edit(commit = true) { putString(SettingsKeys.NOTIF_DETECT_MODE, mode.storageValue) }
     }
 
-    /** Per-app override, or null when the app inherits the global mode. */
     fun getAppNotifDetectMode(packageName: String): NotifDetectMode? {
         val key = SettingsKeys.notifDetectAppKey(packageName)
         return if (prefs.contains(key)) {
@@ -93,7 +89,6 @@ class SettingsStore(private val service: XposedService) {
         prefs.edit(commit = true) { remove(SettingsKeys.notifDetectAppKey(packageName)) }
     }
 
-    // --- Screenshot detection ---
 
     fun getGeneralScreenshotBlock(): Boolean {
         return prefs.getBoolean(SettingsKeys.SCREENSHOT_BLOCK, false)
@@ -103,7 +98,6 @@ class SettingsStore(private val service: XposedService) {
         prefs.edit(commit = true) { putBoolean(SettingsKeys.SCREENSHOT_BLOCK, enabled) }
     }
 
-    /** Per-app override, or null when the app inherits the global setting. */
     fun getAppScreenshotBlock(packageName: String): Boolean? {
         val key = SettingsKeys.screenshotBlockAppKey(packageName)
         return if (prefs.contains(key)) prefs.getBoolean(key, false) else null
@@ -117,7 +111,6 @@ class SettingsStore(private val service: XposedService) {
         prefs.edit(commit = true) { remove(SettingsKeys.screenshotBlockAppKey(packageName)) }
     }
 
-    // --- Force-allow screenshots (disable FLAG_SECURE) ---
 
     fun getCaptureSecureLayers(): Boolean {
         return prefs.getBoolean(SettingsKeys.CAPTURE_SECURE_LAYERS, false)
@@ -127,7 +120,6 @@ class SettingsStore(private val service: XposedService) {
         prefs.edit(commit = true) { putBoolean(SettingsKeys.CAPTURE_SECURE_LAYERS, enabled) }
     }
 
-    // --- Fingerprint gating ---
 
     fun getFingerprintScreenOnOnly(): Boolean {
         return prefs.getBoolean(SettingsKeys.FINGERPRINT_SCREEN_ON_ONLY, false)
@@ -143,6 +135,23 @@ class SettingsStore(private val service: XposedService) {
 
     fun setPowerToggleFlashlight(enabled: Boolean) {
         prefs.edit(commit = true) { putBoolean(SettingsKeys.POWER_TOGGLE_FLASHLIGHT, enabled) }
+    }
+
+    fun getForceStopPackages(): Set<String> {
+        return prefs.all.keys
+            .filter { it.startsWith(SettingsKeys.FORCE_STOP_APP_PREFIX) }
+            .map { it.removePrefix(SettingsKeys.FORCE_STOP_APP_PREFIX) }
+            .toSet()
+    }
+
+    fun setForceStopOnLeave(packageName: String, enabled: Boolean) {
+        prefs.edit(commit = true) {
+            if (enabled) {
+                putBoolean(SettingsKeys.forceStopAppKey(packageName), true)
+            } else {
+                remove(SettingsKeys.forceStopAppKey(packageName))
+            }
+        }
     }
 
     fun wipeAll() {
